@@ -27,7 +27,7 @@ const NextCompetition = () => {
         </h1>
 
         {/* Countdown */}
-        <div className="flex gap-6 mb-10">
+        <div className="flex gap-2 md:gap-6 mb-10">
           <div className="flex flex-col items-center border border-red-600 p-4">
             <p className="text-4xl font-bold">00</p>
             <span className="text-sm">Days</span>

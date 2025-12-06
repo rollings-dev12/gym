@@ -1,15 +1,53 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaGoogle, FaFacebookF } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { auth } from "../firebase-config";
 
 const Login = () => {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
+
   const { register, handleSubmit, reset } = useForm();
 
-  const onSubmit = (data) => {
-    console.log(data);
-    alert(isLogin ? "Login successful!" : "Registered successfully!");
-    reset();
+  // SIGN UP USER
+  const sign_up = async (email, password) => {
+    await createUserWithEmailAndPassword(auth, email, password);
+    toast.success("Account created successfully!");
+  };
+
+  // LOGIN USER
+  const login = async (email, password) => {
+    await signInWithEmailAndPassword(auth, email, password);
+    toast.success("Login successful!");
+  };
+
+  // HANDLE SUBMIT
+  const onSubmit = async (data) => {
+    const { name, email, password, confirmPassword } = data;
+
+    try {
+      if (!isLogin && password !== confirmPassword) {
+        toast.error("Passwords do not match!");
+        return;
+      }
+
+      if (isLogin) {
+        await login(email, password);
+      } else {
+        await sign_up(email, password, name);
+      }
+
+      reset();
+      navigate("/");
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
   return (
@@ -27,6 +65,7 @@ const Login = () => {
           >
             Login
           </button>
+
           <button
             className={`font-semibold px-4 py-2 rounded-lg ${
               !isLogin
@@ -48,7 +87,7 @@ const Login = () => {
             <input
               type="text"
               placeholder="Full Name"
-              {...register("name", { required: !isLogin })}
+              {...register("name")}
               className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
             />
           )}
@@ -59,12 +98,14 @@ const Login = () => {
             {...register("email", { required: true })}
             className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
           />
+
           <input
             type="password"
             placeholder="Password"
             {...register("password", { required: true })}
             className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600"
           />
+
           {!isLogin && (
             <input
               type="password"
@@ -97,15 +138,16 @@ const Login = () => {
           </button>
         </form>
 
-        <div className="my-4 flex items-center justify-center gap-2 text-gray-400">
+        <div className="my-4 flex items-center justify-center text-gray-400">
           <span>or</span>
         </div>
 
         <div className="flex gap-4">
-          <button className="flex-1 flex items-center justify-center gap-2 py-2 border rounded-lg hover:bg-gray-100 transition duration-300">
+          <button className="flex-1 flex items-center justify-center gap-2 py-2 border rounded-lg hover:bg-gray-100">
             <FaGoogle className="text-red-500" /> Google
           </button>
-          <button className="flex-1 flex items-center justify-center gap-2 py-2 border rounded-lg hover:bg-gray-100 transition duration-300">
+
+          <button className="flex-1 flex items-center justify-center gap-2 py-2 border rounded-lg hover:bg-gray-100">
             <FaFacebookF className="text-blue-600" /> Facebook
           </button>
         </div>

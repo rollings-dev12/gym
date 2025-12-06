@@ -11,10 +11,10 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import ProtectedRoute from "./pages/ProtectedRoutes";
 const App = () => {
   return (
-    <div>
+    <div className="overflow-hidden">
       <Navbar />
       <ToastContainer
         position="top-right"
@@ -34,7 +34,14 @@ const App = () => {
         <Route path="/traning" element={<Traning />} />
         <Route path="/classes" element={<Classes_page />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/register" element={<Register />} />
+        <Route
+          path="/register"
+          element={
+            <ProtectedRoute>
+              <Register />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/login" element={<Login />} />
       </Routes>
       <Footer />

@@ -1,10 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { auth } from "../firebase-config";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [user, setUser] = useState(null);
+
+  const navigate = useNavigate();
+
+  // Listen for auth state changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setUser(null);
+      navigate("/login"); // redirect after logout
+    } catch (error) {
+      console.error(error);
+      alert("Failed to log out. Try again.");
+    }
+  };
 
   const Navlinks = [
     { name: "Traning", link: "/traning" },
@@ -20,7 +44,6 @@ const Navbar = () => {
     },
     { name: "Coach", link: "/coach" },
     { name: "Contact us", link: "/contact" },
-    { name: "Login/Sign-up", link: "/login" },
   ];
 
   return (
@@ -38,11 +61,10 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Links */}
-          <div className="hidden md:block">
+          <div className="hidden md:flex items-center space-x-4">
             <ul className="ml-10 flex items-baseline space-x-8">
               {Navlinks.map((nav) => (
                 <li key={nav.name} className="relative group">
-                  {/* Main Link */}
                   <Link
                     to={nav.link}
                     className="text-gray-600 hover:bg-gray-100 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out"
@@ -50,7 +72,6 @@ const Navbar = () => {
                     {nav.name}
                   </Link>
 
-                  {/* Dropdown for Desktop */}
                   {nav.subLinks && (
                     <div className="absolute hidden group-hover:block bg-white shadow-lg rounded-md mt-2 w-40">
                       {nav.subLinks.map((sub, idx) => (
@@ -67,6 +88,28 @@ const Navbar = () => {
                 </li>
               ))}
             </ul>
+
+            {/* Auth Section */}
+            {user ? (
+              <div className="flex items-center gap-4">
+                <span className="text-red-500 font-medium">
+                  {user?.displayName || user?.email}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+              >
+                Login / Sign Up
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -90,7 +133,6 @@ const Navbar = () => {
         <div className="md:hidden px-2 pt-2 pb-3 space-y-1 sm:px-3">
           {Navlinks.map((nav) => (
             <div key={nav.name}>
-              {/* Main link */}
               <Link
                 to={nav.link}
                 onClick={() =>
@@ -99,13 +141,11 @@ const Navbar = () => {
                 className="w-full text-left text-gray-700 px-3 py-2 rounded-md text-base font-medium flex justify-between items-center hover:bg-gray-100"
               >
                 {nav.name}
-
                 {nav.subLinks && (
                   <span>{openDropdown === nav.name ? "▲" : "▼"}</span>
                 )}
               </Link>
 
-              {/* Dropdown for Mobile */}
               {nav.subLinks && openDropdown === nav.name && (
                 <div className="pl-6 space-y-1">
                   {nav.subLinks.map((sub, idx) => (
@@ -121,9 +161,32 @@ const Navbar = () => {
               )}
             </div>
           ))}
+
+          {/* Mobile Auth */}
+          <div className="mt-4 px-3">
+            {user ? (
+              <div className="flex items-center justify-between">
+                <span className="text-gray-700 font-medium">{user.email}</span>
+                <button
+                  onClick={handleLogout}
+                  className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="block text-center bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+              >
+                Login / Sign Up
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </nav>
   );
 };
+
 export default Navbar;
